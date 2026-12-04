@@ -91,7 +91,7 @@ Version=14.2
 @EndOfDesignText@
 
 #Region  Project Attributes 
-	#ApplicationLabel: Tetris
+	#ApplicationLabel: Rowlock
 	#VersionCode: 1
 	#VersionName: Alpha
 	'SupportedOrientations possible values: unspecified, landscape or portrait.
@@ -648,7 +648,7 @@ Sub Zap
 			ShowBanner("Superb!" & CRLF & "+2")
 			ScoreCount=ScoreCount+2
 		Case 4
-			ShowBanner("Tetris!" & CRLF & "+4")
+			ShowBanner("Rowlock!" & CRLF & "+4")
 			ScoreCount=ScoreCount+4
 	End Select
 	If KVS.ContainsKey("best") Then
@@ -1246,7 +1246,7 @@ Sub pause_Click
 	PlaySound(soundbutton)
 	If pause.text="" Then
 	ok.Tag="pause"
-	NewMsgBox("Game Paused" & CRLF & CRLF & "Continue?","Tetris",True)
+	NewMsgBox("Game Paused" & CRLF & CRLF & "Continue?","Rowlock",True)
 		pause.text=""
 		Timer.Enabled=False
 		audio.Pause
