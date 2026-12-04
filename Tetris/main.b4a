@@ -1,0 +1,1438 @@
+﻿Build1=Default,com.soham.tetris
+File1=About.bal
+File10=excellent.wav
+File11=gameover.wav
+File12=green.png
+File13=hiss.wav
+File14=hold.png
+File15=hold.wav
+File16=ic_launcher.png
+File17=indigo.png
+File18=Instructions.bal
+File19=instructions.png
+File2=bg.png
+File20=left.png
+File21=leftend.png
+File22=main.bal
+File23=menu.bal
+File24=Msg.bal
+File25=oogway.mp3
+File26=orange.png
+File27=red.png
+File28=right.png
+File29=rightend.png
+File3=blue.png
+File30=rotateleft.png
+File31=rotateright.png
+File32=slide.png
+File33=swoosh.wav
+File34=thud.wav
+File35=ToetheLineless.ttf
+File36=transparent.png
+File37=yellow.png
+File38=zap.mp3
+File4=brick.png
+File5=button.wav
+File6=click.mp3
+File7=cyan.png
+File8=down.png
+File9=drop.png
+FileGroup1=Default Group
+FileGroup10=Default Group
+FileGroup11=Default Group
+FileGroup12=Default Group
+FileGroup13=Default Group
+FileGroup14=Default Group
+FileGroup15=Default Group
+FileGroup16=Default Group
+FileGroup17=Default Group
+FileGroup18=Default Group
+FileGroup19=Default Group
+FileGroup2=Default Group
+FileGroup20=Default Group
+FileGroup21=Default Group
+FileGroup22=Default Group
+FileGroup23=Default Group
+FileGroup24=Default Group
+FileGroup25=Default Group
+FileGroup26=Default Group
+FileGroup27=Default Group
+FileGroup28=Default Group
+FileGroup29=Default Group
+FileGroup3=Default Group
+FileGroup30=Default Group
+FileGroup31=Default Group
+FileGroup32=Default Group
+FileGroup33=Default Group
+FileGroup34=Default Group
+FileGroup35=Default Group
+FileGroup36=Default Group
+FileGroup37=Default Group
+FileGroup38=Default Group
+FileGroup4=Default Group
+FileGroup5=Default Group
+FileGroup6=Default Group
+FileGroup7=Default Group
+FileGroup8=Default Group
+FileGroup9=Default Group
+Group=Default Group
+Library1=core
+Library2=keyvaluestore2
+Library3=audio
+Library4=animation
+ManifestCode='This code will be applied to the manifest file during compilation.~\n~'You do not need to modify it in most cases.~\n~'See this link for for more information: https://www.b4x.com/forum/showthread.php?p=78136~\n~AddManifestText(~\n~<uses-sdk android:minSdkVersion="5" android:targetSdkVersion="28"/>~\n~<supports-screens android:largeScreens="true" ~\n~    android:normalScreens="true" ~\n~    android:smallScreens="true" ~\n~    android:anyDensity="true"/>)~\n~SetApplicationAttribute(android:icon, "@drawable/icon")~\n~SetApplicationAttribute(android:label, "$LABEL$")~\n~CreateResourceFromFile(Macro, Themes.DarkTheme)~\n~'End of default text.~\n~
+Module1=About
+Module2=Instructions
+Module3=Starter
+NumberOfFiles=38
+NumberOfLibraries=4
+NumberOfModules=3
+Version=9.801
+@EndOfDesignText@
+
+#Region  Project Attributes 
+	#ApplicationLabel: Tetris
+	#VersionCode: 1
+	#VersionName: Alpha
+	'SupportedOrientations possible values: unspecified, landscape or portrait.
+	#SupportedOrientations: portrait
+	#CanInstallToExternalStorage: False
+#End Region
+
+#Region  Activity Attributes 
+	#FullScreen: True
+	#IncludeTitle: False
+#End Region
+
+Sub Process_Globals
+	'These global variables will be declared once when the application starts.
+	'These variables can be accessed from all modules.
+	Dim Timer As Timer
+	Dim AniTimer As Timer
+		
+	
+	Dim KVS As KeyValueStore
+	
+	Dim audio As MediaPlayer
+	Dim sound As SoundPool
+	
+	Dim MusicSwitch As Boolean
+	
+	Dim soundzap,soundrotate,soundmove,sounddrop,soundgameover,soundbutton,soundexcellent,soundthud,soundhold As Int
+End Sub
+
+Sub Globals
+	'These global variables will be redeclared each time the activity is created.
+	'These variables can only be accessed from this module.
+	
+	Dim Target_FPS = 1 As Float
+	Dim Delta_Time = 1 / Target_FPS As Float
+
+	Dim ScoreCount As Int=0
+	Dim LandComplete As Boolean
+	Dim HoldLock As Boolean
+
+	Private stagetouch As Panel
+	Dim StartX As Int
+	Dim StartY As Int
+	Dim StartX2 As Int
+	Dim StartY2 As Int
+	
+	Private stage As Panel
+	Dim Box(10*22) As Label
+	Dim NextBox(4*4) As Label
+	Dim HoldBox(4*4) As Label
+	Dim RotateBox(4) As Label
+	
+	Dim NextPiece As Byte=99
+	Dim RandomBag As List
+	
+	Dim HoldColor As Byte=99
+	Dim HoldPhase As Byte
+
+	Dim HoldPiece(4) As Short
+	Dim Tetromino(4) As Short
+	Dim NewMino(4) As Short
+	Dim tempColor As Byte
+	
+	Dim Tetrofall,TetroCenter As Byte
+	Dim TetrominoColor As Byte
+	Dim TetrominoPhase As Byte
+	Private home As Button
+	Private pause As Button
+
+	Private preview As Panel
+	Private best As Label
+	Private score As Label
+	
+	Private play As Button
+	
+	Dim menupanel As Panel
+	Private Label2 As Label
+	Private aboutbutton As Button
+	Private music As Button
+	Private ok As Button
+	Private notok As Button
+	Private Label1 As Label
+	Private msgpanel As Panel
+	Private bestscore As Label
+	Private banner As Label
+	Private image As ImageView
+	
+	Dim a(4) As Animation
+	Private name As Label
+	Private title As Label
+	
+	Dim color(9) As Bitmap
+	
+	Dim HighScoreAnnounced As Boolean
+	Dim Countdowning As Boolean
+	Dim AlreadyGameOver As Boolean
+	Dim OKButtonTop,NotOKButtonTop As Int
+	Private holdpreview As Panel
+	
+	Dim LastTouch As Long=0
+End Sub
+
+Sub Activity_Create(FirstTime As Boolean)
+	'Do not forget to load the layout file created with the visual designer. For example:
+	
+	Activity.LoadLayout("main")
+	stagetouch.Left=stage.Left
+	stagetouch.Top=stage.Top
+	stagetouch.Width=stage.Width
+	stagetouch.Height=stage.Height
+	stagetouch.Color=Colors.Transparent
+	stagetouch.Visible=False
+
+	menupanel.LoadLayout("menu")
+	msgpanel.LoadLayout("msg")
+
+	KVS.Initialize(File.DirInternal,"info")
+	If KVS.ContainsKey("best") Then
+		best.Text="Best" & CRLF & KVS.Get("best")
+		bestscore.Text="Best: " & KVS.Get("best")
+	Else
+		KVS.Put("best",0)
+		best.Text="Best" & CRLF & "0"
+		bestscore.Text="Best: " & "0"
+	End If
+	
+	If KVS.ContainsKey("music") Then
+		MusicSwitch=KVS.Get("music")
+		If MusicSwitch=False Then
+			music.Text=""
+		Else
+			music.Text=""
+		End If
+	Else
+		KVS.Put("music",True)
+		MusicSwitch=True
+		music.Text=""
+	End If
+	
+	pause.Visible=False
+	home.Visible=False
+	stagetouch.BringToFront
+	banner.BringToFront
+	
+	menupanel.BringToFront
+	OKButtonTop=ok.top
+	NotOKButtonTop=notok.Top
+
+	If FirstTime Then
+		audio.Initialize()
+		audio.Load(File.DirAssets,"oogway.mp3")
+		audio.Looping=True
+	
+		sound.Initialize(4)
+		soundzap=sound.Load(File.DirAssets,"zap.mp3")
+		sounddrop=sound.Load(File.DirAssets,"click.mp3")
+		soundgameover=sound.Load(File.DirAssets,"gameover.wav")
+		soundrotate=sound.Load(File.DirAssets,"hiss.wav")
+		soundmove=sound.Load(File.DirAssets,"swoosh.wav")
+		soundbutton=sound.Load(File.DirAssets,"button.wav")
+		soundexcellent=sound.Load(File.DirAssets,"excellent.wav")
+		soundthud=sound.Load(File.DirAssets,"thud.wav")
+		soundhold=sound.Load(File.DirAssets,"hold.wav")
+	
+		Dim maxW,maxH As Int
+		maxW=stage.Width/10
+		maxH=stage.Height/10
+		color(0).InitializeSample(File.DirAssets,"cyan.png",maxW,maxH)
+		color(1).Initializesample(File.DirAssets,"blue.png",maxW,maxH)
+		color(2).Initializesample(File.DirAssets,"orange.png",maxW,maxH)
+		color(3).Initializesample(File.DirAssets,"yellow.png",maxW,maxH)
+		color(4).Initializesample(File.DirAssets,"green.png",maxW,maxH)
+		color(5).Initializesample(File.DirAssets,"indigo.png",maxW,maxH)
+		color(6).Initializesample(File.DirAssets,"red.png",maxW,maxH)
+		color(7).Initializesample(File.DirAssets,"transparent.png",maxW,maxH)
+		color(8).Initializesample(File.DirAssets,"brick.png",maxW,maxH)
+	End If
+	CreateBoxes
+
+End Sub
+
+Sub Activity_Resume
+	If MusicSwitch Then
+		audio.Play
+	End If
+	AniTimer.Initialize("Animate",2000)
+	AniTimer.Enabled=menupanel.Visible
+End Sub
+
+Sub Activity_Pause (UserClosed As Boolean)
+	Timer.Enabled=False
+	pause.text=""
+	audio.Pause
+	stagetouch.Enabled=False
+End Sub
+
+Sub Activity_KeyPress (KeyCode As Int) As Boolean 'Return True to consume the event
+	Return KeyCode=KeyCodes.KEYCODE_BACK
+End Sub
+
+Sub CreateBoxes
+	For i=0 To 10*22-1
+		Box(i).Initialize("")
+		Box(i).Tag=7
+		Box(i).setbackgroundimage( color(Box(i).Tag))
+		stage.AddView(Box(i),(i Mod 10)*(stage.Width/10),Floor(i/10)*(stage.Height/22),stage.Width/10,stage.Height/22)
+	Next
+	
+	For i=0 To 16-1
+		NextBox(i).Initialize("")
+		preview.AddView(NextBox(i),5dip+(i Mod 4)*((preview.Width-5dip)/4),5dip+Floor(i/4)*((preview.Height-5dip)/4),(preview.Width-5dip)/4,(preview.Height-5dip)/4)
+		HoldBox(i).Initialize("")
+		holdpreview.AddView(HoldBox(i),5dip+(i Mod 4)*((holdpreview.Width-5dip)/4),5dip+Floor(i/4)*((holdpreview.Height-5dip)/4),(holdpreview.Width-5dip)/4,(holdpreview.Height-5dip)/4)
+	Next
+	
+	For i=0 To 3
+		RotateBox(i).Initialize("")
+		RotateBox(i).Visible=False
+		stage.AddView(RotateBox(i),0,0,stage.Width/10,stage.Height/22)
+	Next
+End Sub
+
+Sub ClearBoxes
+	For i=0 To 10*22-1
+		Box(i).Tag=7
+		'Box(i).Color=Box(i).Tag
+		Box(i).setbackgroundimage(color(Box(i).Tag))
+	Next
+	ClearPreview
+	ClearHold
+End Sub
+
+Sub ClearPreview
+	For i=0 To 16-1
+		'NextBox(i).Color=Colors.Transparent
+		NextBox(i).setbackgroundimage(color(7))
+	Next
+End Sub
+
+Sub ClearHold
+	For i=0 To 16-1
+		'HoldBox(i).Color=Colors.Transparent
+		HoldBox(i).setbackgroundimage(color(7))
+	Next
+End Sub
+
+Sub GetTetrominoColor(x As Byte) As Int
+	Select x
+		Case 1
+			Return Colors.RGB(0,255,255)'cyan
+		Case 2
+			Return Colors.RGB(255,255,0)'yellow
+		Case 3
+			Return Colors.RGB(255,165,0)'orange
+		Case 4
+			Return Colors.RGB(0,0,255)'blue
+		Case 5
+			Return Colors.RGB(128,0,128)'purple
+		Case 6
+			Return Colors.RGB(0,255,0)'green
+		Case 7
+			Return Colors.RGB(255, 0, 0)'red
+		Case Else
+			Return Colors.Transparent
+	End Select
+End Sub
+
+Sub FallingDown
+	If Tetrofall=99 Then
+		CreateTetromino
+		Return
+	End If
+	If Not(HasLanded) Then
+		GravityFall
+	Else
+		PlaySound(soundthud)
+		LandComplete=True
+		TetroFade
+		Tetrofall=99
+	End If
+End Sub
+
+Sub GravityFall
+	Dim i As Short
+	Dim count As Byte=0
+	Do Until count=4
+		For j=3 To 0 Step-1
+			i=Tetromino(j)
+			If i<10*21 And i>=0 Then
+				If Box(i+10).Tag=7  Then
+					Box(i+10).Tag=Box(i).Tag
+					Box(i+10).setbackgroundimage(color(Box(i+10).Tag))
+						
+					Box(i).Tag=7
+					Box(i).setbackgroundimage(color(Box(i).Tag))
+					count=count+1
+				End If
+			End If
+		Next
+	Loop
+	For  j =0 To 3
+		Tetromino(j)=Tetromino(j)+10
+	Next
+	Tetrofall=Tetrofall+1
+End Sub
+
+Sub TetroFade
+	Dim tempz() As Short=Tetromino
+	For j=1 To 2
+		For Each i In tempz
+			If i>=0 Then Box(i).setbackgroundimage(color(8))
+		Next
+		DoEvents
+		For Each i In tempz
+			If i>=0 Then Box(i).setbackgroundimage(color(Box(i).Tag))
+	Next
+	Next
+	
+	Zap
+	
+	For j=0 To 10-1
+		If IsTetromino(j) Then
+			GameOver
+			Return
+		End If
+	Next
+End Sub
+
+Sub IsTetromino(x As Short) As Boolean
+	For Each i As Short In Tetromino
+		If i=x Then
+			Return True
+		End If
+	Next
+	Return False
+End Sub
+
+Sub HasLanded() As Boolean
+	Try
+	For i = 3 To 0 Step -1
+		If Tetromino(i)<10*21 Then
+			If Box(Tetromino(i)+10).Tag<>7 And Not(IsTetromino(Tetromino(i)+10)) Then
+				Return True
+			End If
+		Else
+			Return True
+		End If
+	Next
+	Return False
+	Catch
+		Log(LastException.message)
+		Return False
+	End Try
+End Sub
+
+Sub HasNotYetLanded() As Boolean
+	Try
+	For i = 3 To 0 Step -1
+		If Tetromino(i)<10*20 Then
+			If Box(Tetromino(i)+20).Tag<>7 And Not(IsTetromino(Tetromino(i)+20)) Then
+				Return True
+			End If
+		Else
+			Return True
+		End If
+	Next
+	Return False
+	Catch
+		Log(LastException.message)
+		Return False
+	End Try
+End Sub
+
+Sub CanMoveLeftDouble() As Boolean
+	For i = 3 To 0 Step -1
+		If (Tetromino(i) Mod 10)>1 Then
+			If Box(Tetromino(i)-2).Tag<>7 And Not(IsTetromino(Tetromino(i)-2)) Then
+				Return False
+			End If
+		Else
+			Return False
+		End If
+	Next
+	Return True
+End Sub
+
+Sub CanMoveRightDouble() As Boolean
+	For i = 3 To 0 Step -1
+		If (Tetromino(i) Mod 10)<10-2 Then
+			If Box(Tetromino(i)+2).Tag<>7 And Not(IsTetromino(Tetromino(i)+2)) Then
+				Return False
+			End If
+		Else
+			Return False
+		End If
+	Next
+	Return True
+End Sub
+
+Sub CanMoveLeft() As Boolean
+	For i = 3 To 0 Step -1
+		If (Tetromino(i) Mod 10)>0 Then
+			If Box(Tetromino(i)-1).Tag<>7 And Not(IsTetromino(Tetromino(i)-1)) Then
+				Return False
+			End If
+		Else
+			Return False
+		End If
+	Next
+	Return True
+End Sub
+
+Sub CanMoveRight() As Boolean
+	For i = 3 To 0 Step -1
+		If (Tetromino(i) Mod 10)<10-1 Then
+			If Box(Tetromino(i)+1).Tag<>7 And Not(IsTetromino(Tetromino(i)+1)) Then
+				Return False
+			End If
+		Else
+			Return False
+		End If
+	Next
+	Return True
+End Sub
+
+Sub permutate(prefix As String, str As String,maxlen As Int)
+	If RandomBag.Size=maxlen Then Return
+	If str.Length=0 Then RandomBag.Add(prefix)
+	For i = 0 To str.Length-1
+		permutate( prefix & str.charAt(i), str.substring2(0,i) & str.substring2(i+1,str.Length),maxlen)
+	Next
+End Sub
+
+Sub RandomizeBag
+	Dim rand As String
+	RandomBag.Clear
+	'permutate("","1234567",7*6*5*4*3*2*1)
+	RndSeed(DateTime.Now)
+	Dim mynumbers As StringBuilder
+	mynumbers.Initialize
+	mynumbers.Append("1234567")
+	Do Until mynumbers.Length=0
+		rand=Rnd(0,mynumbers.Length)
+		RandomBag.Add(mynumbers.ToString.SubString2(rand,rand+1))
+		mynumbers.Remove(rand,rand+1)
+	Loop
+	If NextPiece=99 Then
+	NextPiece=RandomBag.Get(0)
+	RandomBag.RemoveAt(0)
+	End If
+End Sub
+
+Sub UpdateNextBox(temp() As Short)
+	ClearPreview
+	Dim tempmod As Byte
+	For Each dot As Short In temp
+		tempmod=(dot Mod 10)+Floor(dot/10)*4
+		NextBox(tempmod).Visible=False
+		NextBox(tempmod).setbackgroundimage(color(NextPiece-1))
+		NextBox(tempmod).SetVisibleAnimated(500,True)
+	Next
+End Sub
+
+Sub GetNextTetromino
+	If RandomBag.Size=0 Then RandomizeBag
+
+	TetrominoColor=NextPiece-1
+	NextPiece=RandomBag.Get(0)
+	RandomBag.RemoveAt(0)
+	
+	UpdateNextBox(GetNewMino(NextPiece-1,TetrominoPhase))
+End Sub
+
+Sub CreateTetromino
+	Tetrofall=0
+	LandComplete=False
+	TetrominoPhase=1
+
+	GetNextTetromino
+	
+	Tetromino=GetNewMino(TetrominoColor,TetrominoPhase)
+	
+	For Each dot As Short In Tetromino
+		If dot>=0 Then
+			Box(dot).Visible=False
+			Box(dot).Tag=TetrominoColor
+			Box(dot).setbackgroundimage(color(Box(dot).Tag))
+			Box(dot).SetVisibleAnimated(500,True)
+		End If
+	Next
+	
+	If HoldLock Then UnlockHold
+	
+	stagetouch.Enabled=True
+	stagetouch.Visible=True
+End Sub
+
+Sub UnlockHold
+	HoldLock=False
+	If HoldColor=99 Then Return
+	ClearHold
+	Dim tempmod As Byte
+	For Each dot As Short In GetNewMino(HoldColor,HoldPhase)
+		tempmod=(dot Mod 10)+(Floor(dot/10)-1)*4
+		If tempmod>16 Then
+			Log(tempmod)
+		Else
+			HoldBox(tempmod).Visible=False
+			HoldBox(tempmod).setbackgroundimage(color(HoldColor))
+			HoldBox(tempmod).SetVisibleAnimated(500,True)
+		End If
+	Next
+End Sub
+
+Sub Zap
+	Dim count As Byte=0
+	Dim zapcount As Byte=0
+	Dim x As Object
+	For i=0 To 22-1
+		count=0
+		For j=i*10+0 To i*10+10-1
+			x=Box(j).Tag
+			If x<>7 Then
+				count=count+1
+			End If
+		Next
+		If count=10 Then
+			PlaySound(soundzap)
+			zapcount=zapcount+1
+			Timer.Enabled=False
+			For j=i*10+0 To i*10+10-1
+				Box(j).setbackgroundimage(color(8))
+				For k=1 To 5
+					DoEvents
+				Next
+				Box(j).Tag=7
+				Box(j).setbackgroundimage(color(Box(j).Tag))
+			Next
+			Timer.Enabled=True
+			For j=i*10-1 To 0 Step -1
+				Box(j+10).Tag=Box(j).Tag
+				Box(j).Tag=7
+				Box(j+10).setbackgroundimage(color(Box(j+10).Tag))
+			Next
+	
+			ScoreCount=ScoreCount+1
+		End If
+	Next
+	Select zapcount
+		Case 2
+			ShowBanner("Wow!" & CRLF & "+1")
+			ScoreCount=ScoreCount+1
+		Case 3
+			ShowBanner("Superb!" & CRLF & "+2")
+			ScoreCount=ScoreCount+2
+		Case 4
+			ShowBanner("Tetris!" & CRLF & "+4")
+			ScoreCount=ScoreCount+4
+	End Select
+	If KVS.ContainsKey("best") Then
+		Dim bestscore2 As Int
+		bestscore2=KVS.Get("best")
+		If bestscore2<ScoreCount And Not(HighScoreAnnounced) Then
+			PlaySound(soundexcellent)
+			ShowBanner("New Record")
+			HighScoreAnnounced=True
+		End If
+	End If
+	score.Text="Score" & CRLF & ScoreCount
+	'Target_FPS=1+ScoreCount/30
+	'If Target_FPS>10 Then Target_FPS=10
+	'Delta_Time = 1 / Target_FPS
+	Delta_Time=1000-9*ScoreCount
+	If Delta_Time<100 Then Delta_Time=100
+	Timer.Initialize("GameLoop", Delta_Time)' * 1000)
+	Timer.Enabled=True
+End Sub
+
+Sub StartGame
+	AlreadyGameOver=False
+	Tetrofall=99
+	NextPiece=99
+	HoldColor=99
+	HoldPhase=0
+	ScoreCount=0
+	HighScoreAnnounced=False
+	score.Text="Score" & CRLF & ScoreCount
+	RandomBag.Initialize
+	
+	Target_FPS=1
+	Delta_Time = 1 / Target_FPS
+	Timer.Initialize("GameLoop", Delta_Time * 1000)
+	Timer.Enabled=True
+	pause.text=""
+	'stagetouch.Visible=True
+	'stagetouch.Enabled=True
+End Sub
+
+Sub GameOver
+	If AlreadyGameOver Then Return
+	AlreadyGameOver=True
+	Timer.Enabled=False
+	PlaySound(soundgameover)
+	For i=0 To 22*10-1
+		DoEvents
+		If Box(i).Tag<>7 Then
+			Box(i).setbackgroundimage(color(8))
+		End If
+	Next
+
+	If KVS.ContainsKey("best") Then
+		Dim bestscore2 As Int
+		bestscore2=KVS.Get("best")
+		If bestscore2<ScoreCount Then
+			PlaySound(soundexcellent)
+			NewMsgBox("🎖 A new high score! 🏆"& CRLF & "Congrats!" & CRLF & CRLF & "Score : " & ScoreCount,"Game over!",False)
+			ok.Tag="gameover"
+			KVS.Put("best",ScoreCount)
+			best.Text="Best" & CRLF & ScoreCount
+			bestscore.Text="Best: " & ScoreCount
+		Else
+			NewMsgBox("Game over! 😢" & CRLF & CRLF & "Score : " & ScoreCount,"Aww!",False)
+			ok.Tag="gameover"
+		End If
+	Else
+		PlaySound(soundexcellent)
+		NewMsgBox("🎖 A new high score! 🏆"& CRLF & "Congrats!" & CRLF & CRLF & "Score : " & ScoreCount,"Game over!",False)
+		ok.Tag="loseprogress"
+		KVS.Put("best",ScoreCount)
+		best.Text="Best" & CRLF & ScoreCount
+		bestscore.Text="Best: " & ScoreCount
+	End If
+End Sub
+
+Sub GameLoop_Tick
+	FallingDown
+	LastTouch=0
+End Sub
+
+Sub stagetouch_Touch (Action As Int, X As Float, Y As Float)
+	Dim NewTouch As Long=DateTime.Now
+
+	Select Action
+		Case Activity.ACTION_DOWN
+			StartX=X
+			StartY=y
+			StartX2=X
+			StartY2=y
+
+		Case Activity.ACTION_MOVE
+			If  Abs(X - StartX2)> Abs(y - StartY2) Then
+				If Abs(X - StartX) > 80dip Then
+					LastTouch=0
+					If X<StartX2 Then
+						ShowImage("leftend")
+					Else
+						ShowImage("rightend")
+					End If
+				else If Abs(X - StartX) > 40dip Then
+					LastTouch=0
+					PlaySound(soundmove)
+					ShowImage("slide")
+					TetrominoSlide(X<StartX)
+					StartX=x
+					StartX2=x
+					StartY2=y
+					StartY=y
+				End If
+			Else
+			If y-StartY > 60dip Then
+					LastTouch=0
+					ShowImage("drop")
+				else If StartY2-y >100dip Then
+					LastTouch=0
+					PlaySound(soundrotate)
+					If x>stagetouch.Width/2 Then
+						ShowImage("rotateleft")
+					Else
+						ShowImage("rotateright")
+					End If
+					TetrominoRotate(x>stagetouch.Width/2)
+					StartY2=y
+					StartY=y
+				else If y-StartY > 40dip Then
+					LastTouch=0
+					ShowImage("down")
+					FallingDown
+					StartY2=y
+					StartY=y
+			End If
+			End If
+			
+		Case Activity.ACTION_UP
+			If Abs(X - StartX2) > 80dip Or Abs(y - StartY2) > 60dip Then
+				LastTouch=0
+				StartX=X
+				StartY=y
+				If  Abs(X - StartX2)> Abs(y - StartY2) Then
+					PlaySound(soundmove)
+					TetrominoSlideEnd(X<StartX2)
+				Else
+					If Y>StartY2 Then
+						PlaySound(sounddrop)
+						TetrominoPull
+					End If
+				End If
+			Else
+				If LastTouch<>0 And NewTouch - LastTouch < DateTime.TicksPerSecond/2 Then
+					LastTouch=0
+					If Not(HoldLock) Then
+						PlaySound(soundhold)
+						ShowImage("hold")
+						HoldTetromino
+					End If
+				Else
+					LastTouch=NewTouch
+				End If
+			End If
+				
+	End Select
+End Sub
+
+Sub HoldTetromino
+	If HoldLock Then Return
+	If LandComplete Then Return
+	Timer.Enabled=False
+	Dim i As Short
+	Dim oldpiece() As Short=HoldPiece
+	Dim oldcolor As Byte=HoldColor
+	Dim oldphase As Byte=HoldPhase
+	Dim OldTetroCenter As Byte=TetroCenter
+	
+	For j=0 To 3
+		i=Tetromino(j)
+		If i>=0 Then
+			Box(i).Visible=False
+			Box(i).Tag=7
+			Box(i).setbackgroundimage(color(Box(i).Tag))
+			Box(i).SetVisibleAnimated(500,True)
+		End If
+	Next
+		
+	If HoldColor=99 Then
+		HoldPiece=Tetromino
+		HoldColor=TetrominoColor
+		HoldPhase=TetrominoPhase
+		GetNextTetromino
+	Else
+		HoldPiece=Tetromino
+		HoldColor=TetrominoColor
+		HoldPhase=TetrominoPhase
+		TetrominoColor=oldcolor
+		TetrominoPhase=oldphase
+	End If
+
+	NewMino=GetNewMino(TetrominoColor,TetrominoPhase)
+	FallHeightNewMino
+	SlideNewMino(OldTetroCenter)
+	KickNewMino
+	Tetromino=NewMino
+		
+	'check collision
+	For j=0 To 3
+		If NewMino(j)>220 Or Not(Box(NewMino(j)).tag=7) Then
+			ToastMessageShow("Hold-swap cancelled!",False)
+			Tetromino=HoldPiece
+			TetrominoColor=HoldColor
+			TetrominoPhase=HoldPhase
+			HoldPhase=oldphase
+			HoldColor=oldcolor
+			HoldPiece=oldpiece
+			For j=0 To 3
+				Box(Tetromino(j)).Tag=TetrominoColor
+				Box(Tetromino(j)).setbackgroundimage(Box(Tetromino(j)).Tag)
+			Next
+			Timer.Enabled=True
+			Return
+		End If
+	Next
+		
+	'color new phase
+	For j =3 To 0 Step-1
+		i=Tetromino(j)
+		If i>=0 Then
+		Box(i).Tag=TetrominoColor
+		Box(i).setbackgroundimage(color(Box(i).Tag))
+		End If
+	Next
+
+	ClearHold
+	Dim tempmod As Byte
+	For Each dot As Short In GetNewMino(HoldColor,HoldPhase)
+		tempmod=(dot Mod 10)+(Floor(dot/10)-1)*4
+		If tempmod>16 Then
+			Log(tempmod)
+		Else
+			HoldBox(tempmod).Visible=False
+			HoldBox(tempmod).setbackgroundimage(color(8))
+			HoldBox(tempmod).SetVisibleAnimated(500,True)
+		End If
+	Next
+	HoldLock=True
+	Timer.Enabled=True
+End Sub
+
+Sub TetrominoSlideEnd(left As Boolean)
+	If left Then
+		Do While CanMoveLeft
+		TetrominoSlide(True)
+		DoEvents
+	Loop
+	Else
+		Do While CanMoveRight
+			TetrominoSlide(False)
+			DoEvents
+		Loop
+	End If
+End Sub
+
+Sub TetrominoSlide(left As Boolean)	
+	If LandComplete Then Return
+	Dim diff As Byte
+	Dim i As Short
+	
+	diff=0
+	If left And CanMoveLeft Then diff=-1
+	If Not(left) And CanMoveRight Then diff=1
+	
+	Dim count As Byte
+	
+	If diff<>0 Then
+		count=0
+		Do Until count=4
+			For j=3 To 0 Step-1
+				i=Tetromino(j)
+				If (((i Mod 10)>0 And diff=-1 ) Or ((i Mod 10)<10-1 And diff=1))And i>=0 Then
+					If Box(i+diff).Tag=7 Then
+						Box(i+diff).Tag=Box(i).Tag
+'						Box(i+diff).Color=Box(i+diff).Tag
+						Box(i+diff).setbackgroundimage(color(Box(i+diff).Tag))
+						Box(i).Tag=7
+'						Box(i).Color=Box(i).Tag
+						Box(i).setbackgroundimage(color(Box(i).Tag))
+						count=count+1
+					End If
+				End If
+			Next
+		Loop
+		
+		For  j =0 To 3
+			Tetromino(j)=Tetromino(j)+diff
+		Next
+	End If
+End Sub
+
+Sub GetNewMino(color2 As Byte,phase As Byte) As Short()
+	Dim NewMino() As Short
+		#region Minos
+	Select color2+1
+		Case 1 'stick
+			Select phase
+				Case 4
+					TetroCenter=3
+					NewMino=Array As Short(5,5+10,5+10*2,5+10*3)
+				Case 1
+					TetroCenter=2
+					NewMino=Array As Short(4+10,5+10,6+10,7+10)
+				Case 2
+					TetroCenter=2
+					NewMino=Array As Short(6,6+10,6+10*2,6+10*3)
+				Case 3
+					TetroCenter=3
+					NewMino=Array As Short(4+10*2,5+10*2,6+10*2,7+10*2)
+			End Select
+		Case 2 'box
+			TetroCenter=1
+					NewMino=Array As Short(5,6,5+10,6+10)
+		Case 3 'L
+			TetroCenter=2
+			Select phase
+				Case 2
+					NewMino=Array As Short(4,4+10,4+10*2,5+10*2)
+				Case 3
+					NewMino=Array As Short(6,5,4,4+10)
+				Case 4
+					NewMino=Array As Short(5+10*2,5+10,5,4)
+				Case 1
+					NewMino=Array As Short(4+10,5+10,6+10,6)
+			End Select
+		Case 4 'L2
+			TetroCenter=2
+			Select phase
+				Case 2
+					NewMino=Array As Short(5,5+10,5+10*2,4+10*2)
+				Case 3
+					NewMino=Array As Short(6+10,5+10,4+10,4)
+				Case 4
+					NewMino=Array As Short(4+10*2,4+10,4,5)
+				Case 1
+					NewMino=Array As Short(4,5,6,6+10)
+			End Select
+		Case 5 'T
+			TetroCenter=1
+			Select phase
+				Case 3
+					NewMino=Array As Short(5+10,4,5,6)
+				Case 4
+					NewMino=Array As Short(4+10,5,5+10,5+10*2)
+				Case 1
+					NewMino=Array As Short(5,4+10,5+10,6+10)
+				Case 2
+					NewMino=Array As Short(5+10,4,4+10,4+10*2)
+			End Select
+		Case 6 '4
+			TetroCenter=2
+			Select phase
+				Case 4
+					NewMino=Array As Short(5+10*2,5+10,4+10,4)
+				Case 1
+					NewMino=Array As Short(4+10,5+10,5,6)
+				Case 2
+					NewMino=Array As Short(4,4+10,5+10,5+10*2)
+				Case 3
+					NewMino=Array As Short(6+10,5+10,5+10*2,4+10*2)
+			End Select
+		Case 7 '42
+			TetroCenter=3
+			Select phase
+				Case 4
+					NewMino=Array As Short(4+10*2,4+10,5+10,5)
+				Case 1
+					NewMino=Array As Short(4,5,5+10,6+10)
+				Case 2
+					NewMino=Array As Short(5,5+10,4+10,4+10*2)
+				Case 3
+					NewMino=Array As Short(6+10*2,5+10*2,5+10,4+10)
+			End Select
+		Case Else
+			TetroCenter=1
+			NewMino=Array As Short(5,6,5+10,6+10)
+	End Select
+	#end region
+TetroCenter=TetroCenter-1
+Return NewMino
+End Sub
+
+Sub TetrominoRotate(left As Boolean)
+	If LandComplete Then Return
+	If TetrominoColor=1 Then Return 'box
+	If left Then
+		TetrominoPhase=TetrominoPhase-1
+	Else
+		TetrominoPhase=TetrominoPhase+1
+	End If
+	If TetrominoPhase=5 Then TetrominoPhase=1
+	If TetrominoPhase=0 Then TetrominoPhase=4
+		
+	Dim OldTetroCenter As Byte=TetroCenter
+	
+	For j=0 To 3
+'		Box(Tetromino(j)).Color=7
+		Box(Tetromino(j)).setbackgroundimage(color(7))
+	Next
+
+	NewMino=GetNewMino(TetrominoColor,TetrominoPhase)
+
+	tempColor=TetrominoColor
+	
+	Try
+		
+		FallHeightNewMino
+		SlideNewMino(OldTetroCenter)
+		KickNewMino
+
+		'check collision
+		For j=0 To 3
+			If Not(Box(NewMino(j)).tag=7 Or IsTetromino(NewMino(j))) Then
+				ToastMessageShow("Rotation cancelled!",False)
+				For j=0 To 3
+					Box(Tetromino(j)).Tag=tempColor
+					Box(Tetromino(j)).setbackgroundimage(Box(Tetromino(j)).Tag)
+				Next
+				Return
+			End If
+		Next
+		
+		AnimateNewMino
+'		a_AnimationEnd
+	Catch
+		For j=0 To 3
+			Box(Tetromino(j)).tag=tempColor
+			Box(Tetromino(j)).setbackgroundimage(color(Box(Tetromino(j)).tag))
+		Next
+		Log(LastException.message)
+	End Try
+End Sub
+
+Sub a_AnimationEnd
+	Dim i As Short
+	'clear old phase
+	For j=3 To 0 Step-1
+		RotateBox(j).Visible=False
+	Next
+	For j=3 To 0 Step-1
+		i=Tetromino(j)
+		If i>=0 Then
+			Box(i).Tag=7
+			Box(i).setbackgroundimage( color(Box(i).Tag))
+		End If
+	Next
+		
+	'color new phase
+	For j =3 To 0 Step-1
+		Tetromino(j)=NewMino(j)
+		i=Tetromino(j)
+		If i>=0 Then
+			Box(i).Tag=tempColor
+			Box(i).setbackgroundimage(color(Box(i).Tag))
+		End If
+	Next
+	
+	If HasLanded Then
+		PlaySound(soundthud)
+		LandComplete=True
+		TetroFade
+		Tetrofall=99
+	Else If HasNotYetLanded Then
+		GravityFall
+	End If
+End Sub
+
+Sub SlideNewMino(OldTetroCenter As Byte)
+	'move left/right
+	Do Until NewMino(TetroCenter)Mod 10=Tetromino(OldTetroCenter)Mod 10
+		If NewMino(TetroCenter)<Tetromino(OldTetroCenter) Then
+			For j=0 To 3
+				NewMino(j)=NewMino(j)+1
+			Next
+		Else
+			For j=0 To 3
+				NewMino(j)=NewMino(j)-1
+			Next
+		End If
+	Loop
+	
+	'adjust stick center
+	If TetrominoColor=0 Then
+		Select TetrominoPhase
+			Case 2
+				For j=0 To 3
+					NewMino(j)=NewMino(j)+1
+				Next
+			Case 3
+				For j=0 To 3
+					NewMino(j)=NewMino(j)+10
+				Next
+			Case 4
+				For j=0 To 3
+					NewMino(j)=NewMino(j)-1
+				Next
+			Case 1
+				For j=0 To 3
+					NewMino(j)=NewMino(j)-10
+				Next
+		End Select
+	End If
+End Sub
+
+Sub FallHeightNewMino
+	'fall height
+	For j=0 To 3
+		NewMino(j)=NewMino(j)+(Tetrofall-1)*10
+	Next
+End Sub
+
+Sub AnimateNewMino
+	'animate	
+	For j=0 To 3
+		RotateBox(j).Left=Box(Tetromino(j)).Left
+		RotateBox(j).top=Box(Tetromino(j)).top
+		RotateBox(j).setbackgroundimage(color(TetrominoColor))
+		RotateBox(j).visible=True
+	Next
+		
+	For j=0 To 3
+		a(j).InitializeTranslate("a",0,0,Box(NewMino(j)).Left-RotateBox(j).Left,Box(NewMino(j)).Top-RotateBox(j).top)
+		a(j).Duration=50
+		a(j).Start(RotateBox(j))
+	Next
+End Sub
+
+Sub KickNewMino	
+	'wall kick
+	If NewMino(TetroCenter)Mod 10=9 Then
+		For j=0 To 3
+			NewMino(j)=NewMino(j)-1
+		Next
+		Log("kicked left 1")
+	Else If NewMino(TetroCenter)Mod 10=0 Then
+		For j=0 To 3
+			NewMino(j)=NewMino(j)+1
+		Next
+		Log("kicked right 1")
+	Else If NewMino(TetroCenter)>=10*20 Then
+		For j=0 To 3
+			NewMino(j)=NewMino(j)-10
+		Next
+		Log("kicked up 1")
+	else if NewMino(TetroCenter)<10 Then
+		For j=0 To 3
+			NewMino(j)=NewMino(j)+10
+		Next
+		Log("kicked down 1")
+	End If
+		
+	'stick kick
+	If TetrominoColor=0 Then
+		If NewMino(TetroCenter)Mod 10=8 And (TetrominoPhase=1 Or TetrominoPhase=2) Then
+			For j=0 To 3
+				NewMino(j)=NewMino(j)-1
+			Next
+			Log("kicked stick left 1")
+		Else If NewMino(TetroCenter)Mod 10=1 And (TetrominoPhase=3 Or TetrominoPhase=4) Then
+			For j=0 To 3
+				NewMino(j)=NewMino(j)+1
+			Next
+			Log("kicked stick right 1")
+		Else If NewMino(TetroCenter)>=10*21 Then
+			For j=0 To 3
+				NewMino(j)=NewMino(j)-10
+			Next
+			Log("kicked stick up 1")
+		eLse if NewMino(TetroCenter)<10 Then
+			For j=0 To 3
+				NewMino(j)=NewMino(j)+10
+			Next
+			Log("kicked down 1")
+		End If
+	End If
+End Sub
+Sub TetrominoPull
+	If LandComplete Then Return
+	Do Until HasLanded
+		DoEvents
+		FallingDown
+	Loop
+	FallingDown
+End Sub
+
+Sub pause_Click
+	If Countdowning Then Return
+	PlaySound(soundbutton)
+	If pause.text="" Then
+	ok.Tag="pause"
+	NewMsgBox("Game Paused" & CRLF & CRLF & "Continue?","Tetris",True)
+		pause.text=""
+		Timer.Enabled=False
+		audio.Pause
+		stagetouch.Enabled=False
+	Else
+		Countdowning=True
+		pause.Enabled=False
+		home.Enabled=False
+		banner.TextSize=60
+		banner.Text="3"
+		banner.Visible=True
+		Sleep(1000)
+		banner.Visible=False
+		banner.Text="2"
+		banner.Visible=True
+		Sleep(1000)
+		banner.Visible=False
+		banner.Text="1"
+		banner.Visible=True
+		Sleep(1000)
+		banner.Visible=False
+		banner.Text="Go"
+		banner.Visible=True
+		pause.text=""
+		Timer.Enabled=True
+		If MusicSwitch Then
+			audio.Play
+		End If
+		stagetouch.Enabled=True
+		Sleep(1000)
+		banner.TextSize=30
+		banner.Visible=False	
+		Countdowning=False
+		pause.Enabled=True
+		home.Enabled=True
+	End If
+End Sub
+
+Sub home_Click
+	If Countdowning Then Return
+	PlaySound(soundbutton)
+	Timer.Enabled=False
+	pause.text=""
+	ok.Tag="loseprogress"
+	NewMsgBox("Your progress will be lost!", "Leaving?",True)
+End Sub
+
+Sub quit_Click
+	PlaySound(soundbutton)
+'	Activity.Finish
+	Sleep(100)
+	ExitApplication
+End Sub
+
+Sub play_Click
+	PlaySound(soundbutton)
+	menupanel.SetVisibleAnimated(100,False)
+	pause.SetVisibleAnimated(100,True)
+	home.SetVisibleAnimated(100,True)
+	AniTimer.Enabled=False
+	ClearBoxes
+	StartGame
+End Sub
+
+Sub aboutbutton_Click
+	PlaySound(soundbutton)
+	StartActivity(About)
+End Sub
+
+Sub music_Click
+	If music.Text="" Then
+		MusicSwitch=False
+		music.Text=""
+		audio.Pause
+		KVS.Put("music",False)
+	Else
+		sound.Play(soundbutton,1,1,1,0,1)
+		music.Text=""
+		MusicSwitch=True
+		audio.Play
+		KVS.Put("music",True)
+	End If
+End Sub
+
+Sub PlaySound(x As Int)
+	If MusicSwitch Then
+	sound.Play(x,1,1,1,0,1)
+	End If
+End Sub
+
+
+Sub notok_Click
+	PlaySound(soundbutton)
+	If ok.Tag="loseprogress" Then
+	msgpanel.SetVisibleAnimated(100,False)
+	pause.SetVisibleAnimated(100,True)
+	home.SetVisibleAnimated(100,True)
+	Dim temp As Boolean=MusicSwitch
+		MusicSwitch=False
+		Timer.Enabled=False
+		stagetouch.Enabled=False
+	pause_Click
+	MusicSwitch=temp
+	Else if ok.Tag="pause" Then
+		ok.Tag="loseprogress"
+		NewMsgBox("Your progress will be lost!", "Leaving?",True)
+		Return
+	End If
+	ok.Tag=""
+End Sub
+
+Sub ok_Click
+	PlaySound(soundbutton)
+	msgpanel.SetVisibleAnimated(100,False)
+	If ok.tag="loseprogress" Or ok.Tag="gameover"  Then
+	menupanel.SetVisibleAnimated(100,True)
+	AniTimer.Enabled=True
+	pause.SetVisibleAnimated(100,False)
+		home.SetVisibleAnimated(100,False)
+		pause.SetVisibleAnimated(100,False)
+		stagetouch.Visible=False
+		Timer.Enabled=False
+	Else if ok.Tag="pause" Then
+		pause.SetVisibleAnimated(100,True)
+		home.SetVisibleAnimated(100,True)
+		Dim temp2 As Boolean=MusicSwitch
+		MusicSwitch=False
+		pause_Click
+		MusicSwitch=temp2
+	End If
+ok.Tag=""
+End Sub
+
+Sub NewMsgBox(content As String, title2 As String,cancel As Boolean)
+	pause.SetVisibleAnimated(100,False)
+	home.SetVisibleAnimated(100,False)
+
+	msgpanel.SetVisibleAnimated(100,True)
+	msgpanel.BringToFront
+	
+	Label1.Text=content
+	Label2.Text=title2
+	
+	ok.Visible=False
+	notok.Visible=False
+	
+	If ok.Tag="loseprogress" Then
+	ok.Top=NotOKButtonTop
+	notok.Top=OKButtonTop
+	Else
+	ok.Top=OKButtonTop
+	notok.Top=NotOKButtonTop
+	End If
+	
+	ok.SetVisibleAnimated(100,True)
+	notok.SetVisibleAnimated(100,cancel)
+End Sub
+
+Sub Animate_Tick
+	AniTimer.Enabled= menupanel.Visible
+	RndSeed(DateTime.Now)
+	name.SetTextColorAnimated(2000,Colors.RGB(Rnd(1,256),Rnd(1,256),Rnd(1,256)))
+	title.SetTextColorAnimated(2000,Colors.RGB(Rnd(1,256),Rnd(1,256),Rnd(1,256)))
+	bestscore.SetTextColorAnimated(2000,Colors.RGB(Rnd(1,256),Rnd(1,256),Rnd(1,256)))
+End Sub
+
+Sub ShowBanner(msg As String)
+	banner.Text=msg
+	banner.SetVisibleAnimated(100,True)
+	
+	Sleep(2000)
+	banner.SetVisibleAnimated(100,False)
+	
+End Sub
+
+
+Sub ShowImage(icon As String)
+	
+	image.Bitmap=LoadBitmapResize(File.DirAssets,icon & ".png",100dip,100dip,True)
+	image.SetVisibleAnimated(100,True)
+	Sleep(200)
+	image.SetVisibleAnimated(100,False)
+	
+End Sub
+
+Sub help_Click
+	PlaySound(soundbutton)
+	StartActivity(Instructions)
+End Sub
