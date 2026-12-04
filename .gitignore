@@ -1,0 +1,6 @@
+# B4A compiler output
+Tetris/Objects/
+
+# IDE backups and editor state
+Tetris/AutoBackups/
+*.meta
